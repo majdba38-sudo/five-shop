@@ -1,0 +1,228 @@
+/* Prize wheel: promotional pop-up, pointer, floating launcher, and celebration effects. */
+
+/* Hidden elements must stay hidden even though these components set display explicitly. */
+.prize-overlay[hidden],
+.prize-fab[hidden] { display: none !important; }
+
+.prize-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(63, 60, 42, .58);
+  animation: prizeFade .3s ease;
+}
+
+.prize-card {
+  position: relative;
+  width: min(500px, 100%);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 30px);
+  text-align: center;
+  border-radius: 32px;
+  border: 2px solid rgba(248, 181, 83, .55);
+  background: linear-gradient(165deg, #FAF5DF 0%, #FFFAF0 55%, #F3F7D5 100%);
+  box-shadow: 0 30px 80px rgba(63, 60, 42, .35);
+}
+/* Soft botanical blobs in the corners, using the brand pistachio and pink. */
+.prize-card::before,
+.prize-card::after {
+  content: '';
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .42;
+}
+.prize-card::before { top: -80px; inset-inline-start: -70px; background: #DAE097; }
+.prize-card::after { bottom: -90px; inset-inline-end: -70px; background: #E9ACC8; }
+
+.prize-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #E9ACC8;
+  color: #6D3A52;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+.prize-close:hover { background: #D74A83; color: #FFFDF6; transform: rotate(90deg); }
+.prize-close:focus-visible,
+.prize-actions .btn:focus-visible { outline: 3px solid #D74A83; outline-offset: 3px; }
+
+.prize-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+.confetti {
+  position: absolute;
+  top: -14px;
+  width: 9px;
+  height: 14px;
+  border-radius: 3px;
+  animation-name: prizeConfetti;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.float-star {
+  position: absolute;
+  font-size: 1.25rem;
+  color: #F8B553;
+  animation: prizeStar 2.6s ease-in-out forwards;
+}
+
+.prize-head { position: relative; z-index: 1; }
+.prize-kicker {
+  display: inline-flex;
+  gap: 8px;
+  color: #D74A83;
+  font-weight: 800;
+  letter-spacing: .12em;
+  font-size: .85rem;
+}
+.prize-kicker::before,
+.prize-kicker::after { content: '✦'; color: #F8B553; }
+.prize-head h2 {
+  margin: 8px 0 6px;
+  color: #6D3A52;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  line-height: 1.5;
+}
+.prize-head p { margin: 0; color: #736E5F; }
+
+.prize-stage {
+  position: relative;
+  z-index: 1;
+  width: min(330px, 74vw);
+  aspect-ratio: 1 / 1;
+  margin: 18px auto 14px;
+}
+.prize-wheel { width: 100%; height: 100%; }
+.prize-wheel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 16px 24px rgba(109, 58, 82, .3));
+}
+/* Fixed pointer above the rim; its tip sits on the top centre of the wheel. */
+.prize-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 17px solid transparent;
+  border-right: 17px solid transparent;
+  border-top: 34px solid #D74A83;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .25));
+}
+
+.prize-message { position: relative; z-index: 1; min-height: 24px; }
+.prize-message p { margin: 8px 0; color: #3F3C2A; }
+.prize-result {
+  margin-top: 8px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .72);
+  border: 1px dashed rgba(215, 74, 131, .4);
+}
+.prize-code-box {
+  display: grid;
+  gap: 4px;
+  margin: 4px auto 10px;
+  padding: 12px 16px;
+  max-width: 300px;
+  border-radius: 18px;
+  background: #6D3A52;
+  color: #FAF5DF;
+}
+.prize-code-box span { font-size: .85rem; }
+.prize-code { font-size: 1.6rem; letter-spacing: .12em; }
+.prize-gift strong { color: #6D3A52; font-size: 1.15rem; }
+
+.prize-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.prize-actions .btn.gold { color: #6D3A52; }
+.prize-actions .btn:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
+
+.prize-note {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 0;
+  color: #736E5F;
+  font-size: .78rem;
+}
+
+/* Floating launcher, shown whenever the wheel is closed. */
+.prize-fab {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 25;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #F8B553;
+  color: #6D3A52;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(248, 181, 83, .45);
+  transition: transform .2s ease, box-shadow .2s ease;
+  animation: prizePulse 3.2s ease-in-out infinite;
+}
+.prize-fab:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(248, 181, 83, .55); }
+.prize-fab:focus-visible { outline: 3px solid #D74A83; outline-offset: 3px; }
+
+@keyframes prizeFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prizePulse {
+  0%, 100% { box-shadow: 0 12px 26px rgba(248, 181, 83, .45); }
+  50% { box-shadow: 0 12px 34px rgba(248, 181, 83, .75); }
+}
+@keyframes prizeConfetti {
+  from { transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { transform: translateY(560px) rotate(620deg); opacity: 0; }
+}
+@keyframes prizeStar {
+  0% { opacity: 0; transform: translateY(20px) scale(.6); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-40px) scale(1.15); }
+}
+
+@media (max-width: 480px) {
+  .prize-fab { bottom: 12px; left: 12px; padding: 9px 14px; font-size: .9rem; }
+  .prize-card { border-radius: 26px; }
+  .prize-code { font-size: 1.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prize-overlay,
+  .prize-fab,
+  .confetti,
+  .float-star { animation: none !important; }
+  .prize-fx { display: none; }
+  .prize-close:hover { transform: none; }
+}

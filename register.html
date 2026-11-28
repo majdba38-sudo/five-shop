@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>التسجيل | خمس</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/print.css" media="print"><link rel="stylesheet" href="css/prize-wheel.css"></head>
+<body data-page="register">
+  <div data-include-header></div>
+  <main class="page-shell">
+    <section class="page-hero"><div class="container"><div><span class="eyebrow" data-i18n="خطوتك الأولى|Your first step">خطوتك الأولى</span><h1 style="text-align:center" data-i18n="التسجيل|Register">التسجيل</h1><p class="lead" data-i18n="سجّلي اهتمامك بتجارب خمس. هذا النموذج محلي في جهازك، ولا يرسل بياناتك إلى خادم.|Register your interest in Khams experiences. This form stays on your device and does not send data to a server.">سجّلي اهتمامك بتجارب خمس. هذا النموذج محلي في جهازك، ولا يرسل بياناتك إلى خادم.</p></div><div class="page-hero-art">✦</div></div></section>
+    <section class="section"><div class="container"><form id="registerForm" class="form-card" novalidate><h2 data-i18n="بياناتك الأساسية|Your basic details">بياناتك الأساسية</h2><p data-i18n="املئي الحقول التالية، ثم اختاري ما يناسبك من تجارب خمس.|Fill in the fields below, then choose the Khams experiences that fit you.">املئي الحقول التالية، ثم اختاري ما يناسبك من تجارب خمس.</p>
+      <div class="form-grid">
+        <div class="field"><label for="name" data-i18n="الاسم|Name">الاسم</label><input id="name" name="name" type="text" autocomplete="name" required data-i18n-placeholder="اكتبي اسمك|Enter your name"><span class="error" data-error-for="name"></span></div>
+        <div class="field"><label for="email" data-i18n="البريد الإلكتروني|Email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="name@example.com|name@example.com"><span class="error" data-error-for="email"></span></div>
+        <div class="field"><label for="phone" data-i18n="رقم الهاتف|Phone number">رقم الهاتف</label><input id="phone" name="phone" type="tel" autocomplete="tel" required data-i18n-placeholder="اكتبي رقم الهاتف|Enter your phone number"><span class="error" data-error-for="phone"></span></div>
+        <fieldset class="field"><legend data-i18n="الصفة|Gender">الصفة</legend><div class="choice-group"><label class="choice"><input type="radio" id="female" name="gender" value="أنثى" required> <span data-i18n="أنثى|Female">أنثى</span></label><label class="choice"><input type="radio" id="other" name="gender" value="أفضل عدم القول"> <span data-i18n="أفضل عدم القول|Prefer not to say">أفضل عدم القول</span></label></div></fieldset>
+        <fieldset class="field full"><legend data-i18n="ما الذي يهمك؟ اختاري ما يناسبك|What interests you? Choose what fits you">ما الذي يهمك؟ اختاري ما يناسبك</legend><div class="choice-group"><label class="choice"><input type="checkbox" name="interest" value="الوقت"> <span data-i18n="استثمار الوقت|Investing time">استثمار الوقت</span></label><label class="choice"><input type="checkbox" name="interest" value="الصحة"> <span data-i18n="العافية|Wellness">العافية</span></label><label class="choice"><input type="checkbox" name="interest" value="المال"> <span data-i18n="إدارة المال|Money management">إدارة المال</span></label><label class="choice"><input type="checkbox" name="interest" value="التعلم"> <span data-i18n="التعلم والأثر|Learning and impact">التعلم والأثر</span></label></div><span class="error" data-error-for="interest"></span></fieldset>
+        <div class="field full"><label for="path" data-i18n="الباب الأقرب إليك|The area closest to you">الباب الأقرب إليك</label><select id="path" name="path" required><option value="" data-i18n="اختاري بابًا|Choose an area">اختاري بابًا</option><option data-i18n="فراغك قبل شغلك|Your free time before work">فراغك قبل شغلك</option><option data-i18n="صحتك قبل سقمك|Your health before illness">صحتك قبل سقمك</option><option data-i18n="غناك قبل فقرك|Your wealth before hardship">غناك قبل فقرك</option><option data-i18n="شبابك قبل هرمك|Your youth before old age">شبابك قبل هرمك</option><option data-i18n="حياتك قبل موتك|Your life before death">حياتك قبل موتك</option></select><span class="error" data-error-for="path"></span></div>
+      </div>
+      <div class="button-row" style="margin-top:22px"><button class="btn" type="submit" data-i18n="سجّلي اهتمامك|Register my interest">سجّلي اهتمامك</button><a class="btn ghost" href="index.html" data-i18n="العودة للرئيسية|Back to home">العودة للرئيسية</a></div>
+      <div id="registerMessage" class="success-message" hidden style="margin-top:18px"></div>
+    </form></div></section>
+  </main><div data-include-footer></div>
+  <script src="js/main.js"></script><script src="js/prize-config.js"></script><script src="js/prize-wheel.js"></script>
+  <script>
+    const form = document.getElementById('registerForm');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      document.querySelectorAll('.error').forEach((el) => el.textContent = '');
+      let valid = true;
+      ['name', 'email', 'phone', 'path'].forEach((id) => {
+        const field = document.getElementById(id);
+        if (!field.value.trim()) { document.querySelector(`[data-error-for="${id}"]`).textContent = document.documentElement.lang === 'en' ? 'This field is required.' : 'هذا الحقل مطلوب.'; valid = false; }
+      });
+      if (form.querySelectorAll('input[name="gender"]:checked').length === 0) { valid = false; }
+      if (form.querySelectorAll('input[name="interest"]:checked').length < 3) { document.querySelector('[data-error-for="interest"]').textContent = document.documentElement.lang === 'en' ? 'Choose at least three options.' : 'اختاري ثلاثة خيارات على الأقل.'; valid = false; }
+      if (!form.querySelector('#email').validity.valid) { document.querySelector('[data-error-for="email"]').textContent = document.documentElement.lang === 'en' ? 'Check the email format.' : 'تحققي من صيغة البريد الإلكتروني.'; valid = false; }
+      if (!valid) return;
+      const record = Object.fromEntries(new FormData(form).entries());
+      record.interest = [...form.querySelectorAll('input[name="interest"]:checked')].map((input) => input.value);
+      localStorage.setItem('khams-registration', JSON.stringify(record));
+      const message = document.getElementById('registerMessage');
+      message.hidden = false; message.textContent = document.documentElement.lang === 'en' ? 'Your interest was saved on this device only. This form is not connected to a server.' : 'تم حفظ اهتمامك على هذا الجهاز فقط. لا توجد خدمة خادم متصلة بهذا النموذج.';
+    });
+  </script>
+</body></html>
