@@ -1,0 +1,455 @@
+/* =============================================================================
+   KHAMS STORE — E-commerce UX layer (additive)
+   -----------------------------------------------------------------------------
+   Makes the interface read unmistakably as a real digital store:
+     1. Persistent cart button in the top navigation
+     2. Success toast + "added" button state
+     3. Explicit price blocks («السعر» + «XX هِمّة»)
+     4. Product type badges (منتج رقمي / أداة تفاعلية / ...)
+     5. Category cards presented as store categories with counts
+     6. Shopping journey strip (تصفحي ← اكتشفي ← السعر ← أضيفي ← إتمام الشراء)
+     7. Cart, product details and checkout price clarity
+   Nothing in css/style.css or css/enhance.css is removed or rewritten here.
+   ========================================================================== */
+
+:root {
+  --shop-ink: #3f3c2a;
+  --shop-plum: #6D3A52;
+  --shop-pink: #D74A83;
+  --shop-gold: #F8B553;
+  --shop-pistachio: #C9CE67;
+  --shop-cream: #FAF5DF;
+  --shop-ease: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* --- 1. Persistent cart button in the navigation -------------------------- */
+.khams-cart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid rgba(109, 58, 82, .22);
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--shop-plum), #8c526d);
+  color: var(--shop-cream);
+  font-weight: 800;
+  font-size: .9rem;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px rgba(109, 58, 82, .26);
+  transition: transform .3s var(--shop-ease), box-shadow .3s ease, background .3s ease;
+}
+.khams-cart-btn:hover {
+  background: linear-gradient(140deg, var(--shop-pink), var(--shop-plum));
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(215, 74, 131, .34);
+}
+.khams-cart-btn:active { transform: translateY(0) scale(.97); }
+.khams-cart-btn svg { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+.khams-cart-btn .cart-label { letter-spacing: .01em; }
+
+.khams-cart-count {
+  position: absolute;
+  top: -8px;
+  inset-inline-start: -8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--shop-gold);
+  color: var(--shop-plum);
+  font-size: .76rem;
+  font-weight: 800;
+  border: 2px solid var(--shop-cream);
+  box-shadow: 0 5px 12px rgba(248, 181, 83, .55);
+}
+.khams-cart-count.is-empty {
+  background: #e6e0c6;
+  color: var(--muted, #736e5f);
+  box-shadow: none;
+}
+.khams-cart-btn.bump { animation: shopCartBump .65s var(--shop-ease); }
+@keyframes shopCartBump {
+  0%   { transform: scale(1) rotate(0); }
+  30%  { transform: scale(1.14) rotate(-6deg); }
+  60%  { transform: scale(.96) rotate(3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.khams-cart-count.tick { animation: shopBadgeTick .55s var(--shop-ease); }
+@keyframes shopBadgeTick {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+/* --- 2. Success toast ----------------------------------------------------- */
+.khams-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  z-index: 70;
+  width: min(440px, calc(100% - 28px));
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 17px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #fffdf6, #f8f3d9);
+  border: 1px solid rgba(109, 58, 82, .16);
+  box-shadow: 0 26px 55px rgba(63, 60, 42, .3);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(26px) scale(.96);
+  transition: opacity .35s ease, transform .5s var(--shop-ease);
+}
+.khams-toast.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.khams-toast .toast-check {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--shop-pistachio);
+  color: var(--shop-plum);
+  font-weight: 900;
+  animation: shopPop .5s var(--shop-ease);
+}
+.khams-toast .toast-body { flex: 1; min-width: 0; }
+.khams-toast .toast-msg {
+  margin: 0 0 9px;
+  color: var(--shop-plum);
+  font-weight: 800;
+  line-height: 1.6;
+}
+.khams-toast .toast-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.khams-toast .toast-action {
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: var(--shop-pink);
+  color: #fff;
+  font-weight: 800;
+  font-size: .86rem;
+  transition: transform .25s var(--shop-ease), background .25s ease;
+}
+.khams-toast .toast-action:hover { transform: translateY(-2px); background: var(--shop-plum); }
+.khams-toast .toast-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(109, 58, 82, .1);
+  color: var(--shop-plum);
+  font-weight: 900;
+  line-height: 1;
+  transition: background .25s ease, transform .3s var(--shop-ease);
+}
+.khams-toast .toast-close:hover { background: rgba(215, 74, 131, .2); transform: rotate(90deg); }
+@keyframes shopPop {
+  0%   { transform: scale(.4); opacity: 0; }
+  60%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* --- 3. Product type badges ---------------------------------------------- */
+.product-type-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+  border: 1px dashed rgba(109, 58, 82, .34);
+  background: rgba(109, 58, 82, .07);
+  color: var(--shop-plum);
+}
+.product-type-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .55);
+}
+.product-type-badge.type-digital { background: rgba(215, 74, 131, .12); border-color: rgba(215, 74, 131, .45); color: var(--shop-pink); }
+.product-type-badge.type-tool { background: rgba(154, 184, 237, .22); border-color: rgba(109, 58, 82, .3); color: #3f5a91; }
+.product-type-badge.type-service { background: rgba(201, 206, 103, .3); border-color: rgba(109, 58, 82, .3); color: #5f6522; }
+.product-type-badge.type-experience { background: rgba(248, 181, 83, .26); border-color: rgba(248, 181, 83, .7); color: #96601b; }
+
+/* --- 4. Explicit price block («السعر» above «XX هِمّة») -------------------- */
+.price-block {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  align-content: start;
+}
+.price-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: var(--muted, #736e5f);
+  text-transform: none;
+}
+.price-label::before {
+  content: '▾';
+  font-size: .7rem;
+  color: var(--shop-gold);
+}
+.price-block .price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  font-size: 1.12rem;
+  font-weight: 800;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--shop-gold), #ffd489);
+  color: var(--shop-plum);
+  border: 1px solid rgba(109, 58, 82, .16);
+  box-shadow: 0 8px 18px rgba(248, 181, 83, .38);
+}
+.price-block .price-pill::before {
+  content: '✦';
+  font-size: .85rem;
+  opacity: .75;
+}
+
+/* --- 5. Product card buttons --------------------------------------------- */
+.card-details-btn {
+  margin-top: 2px;
+  border: 1px dashed rgba(109, 58, 82, .35);
+  background: rgba(255, 255, 255, .5);
+}
+.card-details-btn:hover { border-style: solid; background: rgba(109, 58, 82, .08); }
+.card-details-btn::before { content: '🔍'; font-size: .85rem; }
+
+.btn.is-added,
+.btn.ghost.is-added {
+  background: linear-gradient(140deg, var(--shop-pistachio), #dfe4a4);
+  border-color: transparent;
+  color: #3f4419;
+  font-weight: 800;
+  box-shadow: 0 10px 22px rgba(201, 206, 103, .55);
+  transform: translateY(-2px);
+}
+.product-note {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: rgba(248, 181, 83, .16);
+  border-inline-start: 4px solid var(--shop-gold);
+  color: var(--shop-plum);
+  font-size: .92rem;
+  line-height: 1.75;
+}
+
+/* --- 6. Store category: product count pill ------------------------------- */
+.category-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--shop-plum), #8c526d);
+  color: var(--shop-cream);
+  font-size: .82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(109, 58, 82, .22);
+}
+.category-count-pill::before { content: '🛍'; font-size: .85rem; }
+
+/* --- 7. Home category cards → store categories --------------------------- */
+.category-card {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.category-card > span:last-child { margin-top: auto; }
+.category-shop-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--shop-plum);
+  color: var(--shop-cream);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .03em;
+  box-shadow: 0 6px 14px rgba(109, 58, 82, .22);
+}
+.category-shop-tag::before { content: '🛍'; font-size: .8rem; }
+.category-shop-desc {
+  margin: 0;
+  color: var(--muted, #736e5f);
+  font-size: .85rem;
+  line-height: 1.7;
+  position: relative;
+  z-index: 1;
+}
+.category-count {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .78);
+  border: 1px solid rgba(109, 58, 82, .16);
+  color: var(--shop-plum);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.category-count::before { content: '✦'; color: var(--shop-gold); }
+
+/* --- 8. Shopping journey strip ------------------------------------------- */
+.shop-journey {
+  width: min(1180px, calc(100% - 32px));
+  margin: 22px auto 0;
+  padding: 14px 16px;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 22px;
+  background: rgba(255, 253, 246, .82);
+  border: 1px solid rgba(109, 58, 82, .1);
+  box-shadow: 0 12px 30px rgba(109, 58, 82, .08);
+  counter-reset: shop-step;
+}
+.shop-journey li {
+  counter-increment: shop-step;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(218, 224, 151, .4);
+  color: var(--shop-plum);
+  font-size: .87rem;
+  font-weight: 800;
+}
+.shop-journey li::before {
+  content: counter(shop-step);
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--shop-plum);
+  color: var(--shop-cream);
+  font-size: .72rem;
+}
+.shop-journey li:not(:last-child)::after {
+  content: '←';
+  margin-inline-start: 4px;
+  color: var(--shop-pink);
+  font-weight: 900;
+  opacity: .75;
+}
+.shop-journey li:last-child { background: rgba(248, 181, 83, .35); }
+
+/* --- 9. Product details (modal) price row -------------------------------- */
+.modal-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: -6px 0 20px;
+  padding: 12px 15px;
+  border-radius: 18px;
+  background: linear-gradient(140deg, rgba(248, 181, 83, .2), rgba(255, 253, 246, .8));
+  border: 1px dashed rgba(248, 181, 83, .8);
+}
+.modal-price .price-label { color: var(--shop-plum); }
+.modal-price .price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--shop-gold), #ffd489);
+  color: var(--shop-plum);
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 18px rgba(248, 181, 83, .4);
+}
+.modal-price .price-pill::before { content: '✦'; font-size: .8rem; opacity: .75; }
+.modal-price .product-type-badge { margin-inline-start: auto; }
+
+/* --- 10. Cart panel price clarity ---------------------------------------- */
+.checkout-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 8px;
+  color: var(--shop-pink);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.checkout-eyebrow::before { content: '✦'; color: var(--shop-gold); }
+.mini-price-label {
+  display: inline-block;
+  margin-inline-end: 5px;
+  font-size: .7rem;
+  font-weight: 800;
+  color: var(--muted, #736e5f);
+  letter-spacing: .04em;
+}
+.cart-item .small { font-weight: 700; color: var(--shop-plum); }
+
+/* About page: the example price list is also labelled as prices. */
+.price-pills-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted, #736e5f);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+}
+
+/* --- 11. Responsive ------------------------------------------------------ */
+@media (max-width: 680px) {
+  .khams-cart-btn { padding: 7px 11px; font-size: .84rem; gap: 5px; }
+  .khams-cart-btn svg { width: 18px; height: 18px; }
+  .khams-cart-count { min-width: 20px; height: 20px; font-size: .7rem; top: -7px; inset-inline-start: -7px; }
+  .khams-toast { bottom: 84px; padding: 13px 14px; }
+  .khams-toast .toast-msg { font-size: .92rem; }
+  .shop-journey { padding: 12px; gap: 7px; }
+  .shop-journey li { font-size: .8rem; padding: 7px 11px; }
+  .shop-journey li:not(:last-child)::after { display: none; }
+  .category-card { gap: 8px; }
+  .category-shop-desc { font-size: .82rem; }
+  .modal-price { margin-bottom: 16px; }
+  .modal-price .product-type-badge { margin-inline-start: 0; }
+}
+@media (max-width: 360px) {
+  .khams-cart-btn .cart-label { display: none; }
+}
+
+@media print {
+  .khams-toast, .khams-cart-btn, .shop-journey { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khams-cart-btn.bump, .khams-cart-count.tick,
+  .khams-toast .toast-check { animation: none !important; }
+  .khams-toast { transition-duration: .01ms; }
+}

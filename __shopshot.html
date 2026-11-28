@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>shopshot</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#e9e6d6;display:flex;align-items:center;justify-content:center}
+  iframe{height:100%;border:0;display:block}
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  var target = q.get('go') || 'store.html';
+  var w = q.get('w');
+  // Seed: hide the promotional wheel and put one product in the basket,
+  // so the screenshots show a realistic shopping state.
+  try {
+    sessionStorage.setItem('khams-prize-auto-shown', '1');
+    localStorage.setItem('khams-prize-auto-shown', '1');
+    localStorage.setItem('khams-prize-state', JSON.stringify({ period: 'visitor', dismissed: true, spins: [] }));
+    if (q.get('cart') === '1') {
+      localStorage.setItem('khams-cart', JSON.stringify([{ id: 'eyes', name: 'إنقاذ العيون', price: 25 }]));
+    }
+  } catch (e) {}
+  var f = document.getElementById('f');
+  f.style.width = (w || String(window.innerWidth)) + 'px';
+  function report() {
+    try {
+      var d = f.contentDocument, de = d.documentElement;
+      document.title = 'w=' + f.style.width +
+        ' vw=' + de.clientWidth + ' scrollW=' + de.scrollWidth +
+        ' over=' + (de.scrollWidth - de.clientWidth) +
+        ' cart=' + d.querySelectorAll('.khams-cart-btn').length +
+        ' journey=' + d.querySelectorAll('.shop-journey li').length +
+        ' badges=' + d.querySelectorAll('.product-type-badge').length +
+        ' prices=' + d.querySelectorAll('.service-card .price-label').length;
+    } catch (e) { document.title = 'ERR ' + e; }
+  }
+  f.addEventListener('load', function () {
+    report();
+    setTimeout(report, 600);
+    if (q.get('open') === '1') {
+      try {
+        var panel = f.contentDocument.querySelector('[data-cart-panel]');
+        if (panel && panel.hidden) f.contentDocument.querySelector('[data-cart-toggle]').click();
+      } catch (e) {}
+    }
+  });
+  f.src = target;
+</script>
+</body>
+</html>
